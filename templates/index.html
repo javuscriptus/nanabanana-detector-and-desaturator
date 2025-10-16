@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-ru="Детектор Водяных Знаков Gemini" data-en="Gemini Watermark Detector">
+      Детектор Водяных Знаков Gemini
+    </title>
+
+    <!-- Font Awesome для иконок -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- Основные стили -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+
+    <!-- Meta-теги для SEO -->
+    <meta
+      name="description"
+      content="Детектор AI-изображений и инструмент для удаления водяных знаков AI"
+    />
+    <meta
+      name="keywords"
+      content="AI, детектор, изображения, машинное обучение, обесцвечивание"
+    />
+    <meta name="author" content="AI Image Detector" />
+
+    <!-- Open Graph для социальных сетей -->
+    <meta property="og:title" content="AI Image Detector & Desaturator" />
+    <meta
+      property="og:description"
+      content="Проверьте изображения на AI-генерацию и удалите водяные знаки"
+    />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <!-- Header с переключателем языка -->
+    <header class="header">
+      <div class="container">
+        <div class="header-content">
+           <h1 class="logo" data-ru="Детектор Водяных Знаков" data-en="Watermark Detector">
+             <i class="fas fa-search"></i> Детектор Водяных Знаков
+           </h1>
+
+          <!-- Переключатель языка -->
+          <div class="language-switcher">
+            <button class="lang-btn active" data-lang="ru" title="Русский">
+              <i class="fas fa-flag"></i> RU
+            </button>
+            <button class="lang-btn" data-lang="en" title="English">
+              <i class="fas fa-flag"></i> EN
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="main">
+      <div class="container">
+        <!-- Блок сообщений об ошибках -->
+        <div class="error-message" id="errorMessage" style="display: none">
+          <i class="fas fa-exclamation-triangle"></i>
+          <span id="errorText"></span>
+        </div>
+
+        <!-- Сетка с двумя основными блоками -->
+        <div class="grid">
+          <!-- Блок 1: Детектор AI-изображений -->
+          <div class="card detector-card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <i class="fas fa-search"></i>
+                 <span
+                   data-ru="Обнаружить водяные знаки"
+                   data-en="Detect Watermarks"
+                 >
+                   Обнаружить водяные знаки
+                 </span>
+              </h2>
+            </div>
+
+            <div class="card-body">
+              <!-- Область загрузки файла -->
+              <div class="upload-area" id="detectorUploadArea">
+                <div class="upload-content">
+                  <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                   <p
+                     class="upload-text"
+                     data-ru="Выберите изображение для проверки на водяные знаки"
+                     data-en="Select image to check for watermarks"
+                   >
+                     Выберите изображение для проверки на водяные знаки
+                   </p>
+                  <input
+                    type="file"
+                    id="detectorFileInput"
+                    class="file-input"
+                    accept="image/*"
+                  />
+                  <button
+                    class="upload-btn"
+                    data-ru="Выбрать файл"
+                    data-en="Choose File"
+                  >
+                    Выбрать файл
+                  </button>
+                </div>
+              </div>
+
+              <!-- Область предпросмотра -->
+              <div
+                class="preview-area"
+                id="detectorPreviewArea"
+                style="display: none"
+              >
+                <div class="preview-container">
+                  <img
+                    id="detectorPreview"
+                    class="preview-image"
+                    alt="Preview"
+                  />
+                  <div class="preview-overlay">
+                     <button
+                       class="btn btn-primary"
+                       id="detectBtn"
+                       data-ru="Проверить на водяные знаки"
+                       data-en="Check for Watermarks"
+                     >
+                       <i class="fas fa-search"></i> Проверить на водяные знаки
+                     </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Индикатор загрузки -->
+              <div
+                class="loading-spinner"
+                id="detectorLoading"
+                style="display: none"
+              >
+                <div class="spinner"></div>
+                <p
+                  class="loading-text"
+                  data-ru="Анализ..."
+                  data-en="Analyzing..."
+                >
+                  Анализ...
+                </p>
+              </div>
+
+              <!-- Область результата -->
+              <div
+                class="result-area"
+                id="detectorResult"
+                style="display: none"
+              >
+                <div class="result-content">
+                  <div class="result-icon" id="detectorResultIcon">
+                    <i class="fas fa-robot"></i>
+                  </div>
+                  <div class="result-text">
+                    <h3
+                      id="detectorResultTitle"
+                      data-ru="Результат анализа"
+                      data-en="Analysis Result"
+                    >
+                      Результат анализа
+                    </h3>
+                    <p id="detectorResultMessage">-</p>
+                    <div
+                      class="confidence-bar"
+                      id="detectorConfidence"
+                      style="display: none"
+                    >
+                      <div
+                        class="confidence-label"
+                        data-ru="Уверенность"
+                        data-en="Confidence"
+                      >
+                        Уверенность:
+                      </div>
+                      <div class="confidence-value">
+                        <span id="detectorConfidenceValue">0</span>%
+                      </div>
+                      <div class="confidence-progress">
+                        <div
+                          class="confidence-fill"
+                          id="detectorConfidenceFill"
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Блок 2: Удаление водяного знака AI -->
+          <div class="card desaturator-card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <i class="fas fa-palette"></i>
+                 <span
+                   data-ru="Удалить водяные знаки"
+                   data-en="Remove Watermarks"
+                 >
+                   Удалить водяные знаки
+                 </span>
+              </h2>
+            </div>
+
+            <div class="card-body">
+              <!-- Область загрузки файла -->
+              <div class="upload-area" id="desaturatorUploadArea">
+                <div class="upload-content">
+                  <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                   <p
+                     class="upload-text"
+                     data-ru="Выберите изображение для удаления водяных знаков"
+                     data-en="Select image to remove watermarks"
+                   >
+                     Выберите изображение для удаления водяных знаков
+                   </p>
+                  <input
+                    type="file"
+                    id="desaturatorFileInput"
+                    class="file-input"
+                    accept="image/*"
+                  />
+                  <button
+                    class="upload-btn"
+                    data-ru="Выбрать файл"
+                    data-en="Choose File"
+                  >
+                    Выбрать файл
+                  </button>
+                </div>
+              </div>
+
+              <!-- Область предпросмотра -->
+              <div
+                class="preview-area"
+                id="desaturatorPreviewArea"
+                style="display: none"
+              >
+                <div class="preview-container">
+                  <img
+                    id="desaturatorPreview"
+                    class="preview-image desaturated"
+                    alt="Preview"
+                  />
+                  <div class="preview-overlay">
+                    <button
+                      class="btn btn-success"
+                      id="downloadBtn"
+                      data-ru="Скачать"
+                      data-en="Download"
+                      style="display: none"
+                    >
+                      <i class="fas fa-download"></i> Скачать
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Информация о функции -->
+              <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                 <p
+                   data-ru="Эта функция применяет обесцвечивание к изображению для удаления скрытых водяных знаков Gemini"
+                   data-en="This function applies desaturation to remove hidden Gemini watermarks"
+                 >
+                   Эта функция применяет обесцвечивание к изображению для
+                   удаления скрытых водяных знаков Gemini
+                 </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Информационная секция -->
+        <div class="info-section">
+          <div class="info-grid">
+            <div class="info-item">
+              <i class="fas fa-shield-alt"></i>
+              <h3 data-ru="Безопасность" data-en="Security">Безопасность</h3>
+              <p
+                data-ru="Все изображения обрабатываются локально и не сохраняются на сервере"
+                data-en="All images are processed locally and not saved on the server"
+              >
+                Все изображения обрабатываются локально и не сохраняются на
+                сервере
+              </p>
+            </div>
+
+            <div class="info-item">
+              <i class="fas fa-clock"></i>
+              <h3 data-ru="Быстро" data-en="Fast">Быстро</h3>
+               <p
+                 data-ru="Обнаружение водяных знаков занимает всего несколько секунд"
+                 data-en="Watermark detection takes only a few seconds"
+               >
+                 Обнаружение водяных знаков занимает всего несколько секунд
+               </p>
+            </div>
+
+            <div class="info-item">
+              <i class="fas fa-mobile-alt"></i>
+              <h3 data-ru="Адаптивно" data-en="Responsive">Адаптивно</h3>
+              <p
+                data-ru="Работает на всех устройствах: компьютеры, планшеты, смартфоны"
+                data-en="Works on all devices: computers, tablets, smartphones"
+              >
+                Работает на всех устройствах: компьютеры, планшеты, смартфоны
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+           <p
+             data-ru="© 2024 Gemini Watermark Detector. Все права защищены."
+             data-en="© 2024 Gemini Watermark Detector. All rights reserved."
+           >
+             © 2024 Gemini Watermark Detector. Все права защищены.
+           </p>
+          <div class="footer-links">
+            <a href="#" data-ru="О проекте" data-en="About">О проекте</a>
+            <a href="#" data-ru="Поддержка" data-en="Support">Поддержка</a>
+            <a href="#" data-ru="Конфиденциальность" data-en="Privacy"
+              >Конфиденциальность</a
+            >
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Подключение JavaScript -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>

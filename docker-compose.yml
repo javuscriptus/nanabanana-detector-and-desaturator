@@ -1,0 +1,61 @@
+# AI Image Detector & Desaturator - Docker Compose
+# Файл для локальной разработки и тестирования
+
+version: '3.8'
+
+services:
+  # Основной сервис приложения
+  ai-detector-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-image-detector
+    ports:
+      - '5000:5000'
+    environment:
+      # Переменные окружения (переопределяются через .env файл)
+      - FLASK_ENV=development
+      - PORT=5000
+    env_file:
+      - .env
+    volumes:
+      # Монтирование исходного кода для разработки (hot reload)
+      - .:/app
+      # Монтирование директории для временных файлов
+      - ./temp:/app/temp
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:5000/']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - ai-detector-network
+
+  # Опциональный сервис для мониторинга логов (только для разработки)
+  log-watcher:
+    image: busybox
+    container_name: ai-detector-logs
+    command: tail -f /dev/null
+    volumes:
+      - ./logs:/logs
+    depends_on:
+      - ai-detector-app
+    networks:
+      - ai-detector-network
+    profiles:
+      - monitoring
+
+# Сеть для связи между сервисами
+networks:
+  ai-detector-network:
+    driver: bridge
+    name: ai-detector-network
+
+# Volumes для персистентного хранения данных
+volumes:
+  temp_files:
+    driver: local
+  logs:
+    driver: local
